@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PFL Logo Index</title>
+<style>
+:root{--bg:#fff;--fg:#111;--card:#f3f3f3;--muted:#666;--ok:#1a7f37;--bad:#cf222e;--line:#ddd}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--card:#161b22;--muted:#8b949e;--ok:#3fb950;--bad:#f85149;--line:#30363d}}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:18px 0 6px}
+.muted{color:var(--muted);font-size:13px}
+input,textarea,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+textarea{height:120px}
+button{width:auto;cursor:pointer;margin:6px 6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.item{background:var(--card);border-radius:8px;padding:8px;text-align:center;font-size:11px;word-break:break-all}
+.item img{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 4px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+ul{padding-left:18px;margin:6px 0}
+</style>
+</head>
+<body>
+<h1>PFL Logo Index</h1>
+<div class="muted" id="status">Loading logos…</div>
+<input id="search" type="search" placeholder="Search logos…" style="margin-top:8px">
+
+<h2>Missing-logo checker</h2>
+<div class="muted">Paste your club names (one per line, e.g. “Al Nassr”, “Atlético Madrid”). Names are converted to file names like <code>al-nassr.png</code> and compared with the repo.</div>
+<textarea id="expected" placeholder="Ajax&#10;Al Ahli&#10;Arsenal"></textarea>
+<button id="check">Check</button>
+<button id="copy">Copy missing</button>
+<div id="result"></div>
+
+<h2>All logos (<span id="count">0</span>)</h2>
+<div class="grid" id="grid"></div>
+
+<script>
+// ---- CONFIG: change only if your repo/branch differs ----
+const OWNER = "Prime-eFootball-League";
+const REPO = "Pfl-logo";
+const BRANCH = "main";
+// ----------------------------------------------------------
+
+const $ = id => document.getElementById(id);
+let files = [];
+
+const slug = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+function render() {
+  const q = $("search").value.trim().toLowerCase();
+  const list = files.filter(f => f.toLowerCase().includes(q));
+  $("count").textContent = list.length;
+  $("grid").innerHTML = list.map(f =>
+    `<div class="item"><img loading="lazy" src="${encodeURI(f)}" alt=""><span>${f.replace(/\.[^.]+$/, "")}</span></div>`
+  ).join("");
+}
+
+function check() {
+  const have = new Set(files.map(f => f.replace(/\.[^.]+$/, "").toLowerCase()));
+  const names = $("expected").value.split("\n").map(s => s.trim()).filter(Boolean);
+  try { localStorage.setItem("pfl-expected", $("expected").value); } catch (e) {}
+  const missing = names.filter(n => !have.has(slug(n)));
+  const found = names.length - missing.length;
+  $("result").innerHTML =
+    `<p><span class="ok">${found} found</span> · <span class="bad">${missing.length} missing</span></p>` +
+    (missing.length ? `<ul>${missing.map(n => `<li class="bad">${n} <span class="muted">(${slug(n)}.png)</span></li>`).join("")}</ul>` : "");
+  window._missing = missing;
+}
+
+$("copy").onclick = () => {
+  const t = (window._missing || []).join("\n");
+  navigator.clipboard && navigator.clipboard.writeText(t);
+};
+$("check").onclick = check;
+$("search").oninput = render;
+
+try { $("expected").value = localStorage.getItem("pfl-expected") || ""; } catch (e) {}
+
+fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`)
+  .then(r => r.json())
+  .then(d => {
+    files = d.tree.filter(x => x.type === "blob" && /\.(png|jpe?g|webp|svg)$/i.test(x.path))
+      .map(x => x.path).sort((a, b) => a.localeCompare(b));
+    $("status").textContent = `${files.length} logos found in ${OWNER}/${REPO}`;
+    render();
+    if ($("expected").value) check();
+  })
+  .catch(() => { $("status").textContent = "Could not load the file list from GitHub."; });
+</script>
+</body>
+</html>
