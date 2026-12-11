@@ -1,4 +1,15 @@
 [
   {"s":"union-saint-gilloise","n":"Union Saint Gilloise","l":"Belgian Pro League"},
-  {"s":"haram-football","n":"Haram Football","l":"EFH Custom Club"}
+  {"s":"haram-football","n":"Haram Football","l":"EFH Custom Club"},
+  {"s":"dijon","n":"Dijon","l":"UEL Custom Club"},
+  {"s":"mr-happy","n":"Mr Happy","l":"UEL Custom Club"},
+  {"s":"demzoefu","n":"Demzoefu","l":"UEL Custom Club"},
+  {"s":"emperor","n":"Emperor","l":"UEL Custom Club"},
+  {"s":"youngkiller","n":"Youngkiller","l":"UEL Custom Club"},
+  {"s":"lake-white","n":"LAKE_WHITE","l":"UEL Custom Club"},
+  {"s":"investor","n":"Investor","l":"UEL Custom Club"},
+  {"s":"dakyphobia","n":"Dakyphobia","l":"UEL Custom Club"},
+  {"s":"idris-fc","n":"Idris FC","l":"UEL Custom Club"},
+  {"s":"legeli-fc","n":"Legeli_Fc","l":"UEL Custom Club"},
+  {"s":"king-of-soapy","n":"KING-OF-SOAPY","l":"UEL Custom Club"}
 ]
